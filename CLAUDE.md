@@ -120,7 +120,7 @@ Create's code and data files (including its recipe JSON) are MIT, but everything
 
 - **Recipe data is MIT:** because `recipes.json` is derived from Create's recipe files, keep Create's copyright notice and MIT licence text in `THIRD-PARTY-NOTICES.md` and credit Create on the About page. Never copy anything from Create's `assets/` folder, including its language files.
 - **Get the Create team's permission before deploying any game sprites.** Until then, ship text names and FlowLine's own icons.
-- Sprites live in a dedicated assets folder under a **separate licence**, and both `LICENSE` and `README.md` must say so. FlowLine's MIT licence covers its own code only.
+- Sprites live in a dedicated assets folder under a **separate licence**, and both `LICENSE` and `README.md` must say so. FlowLine's PolyForm Noncommercial licence covers its own code only.
 - Before launch with sprites:
   - Show the disclaimer "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
   - Credit the owners in a footer or About section: vanilla sprites to Mojang Studios, Create sprites to The Creators of Create.

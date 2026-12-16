@@ -1,6 +1,6 @@
 # Third-party notices
 
-FlowLine's own code is licensed under the MIT License in [LICENSE](LICENSE). This file lists material from other projects that FlowLine uses, and the licences it's used under.
+FlowLine's own code is licensed under the PolyForm Noncommercial License 1.0.0 in [LICENSE](LICENSE). Material from other projects keeps its own licence. This file lists material from other projects that FlowLine uses, and the licences it's used under.
 
 ## Create (recipe data)
 
