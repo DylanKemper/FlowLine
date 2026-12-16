@@ -1,0 +1,17 @@
+{
+  "create:brass_ingot": "Brass Ingot",
+  "create:brass_sheet": "Brass Sheet",
+  "create:cardboard": "Cardboard",
+  "create:copper_sheet": "Copper Sheet",
+  "create:golden_sheet": "Golden Sheet",
+  "create:iron_sheet": "Iron Sheet",
+  "create:pulp": "Pulp",
+  "minecraft:copper_ingot": "Copper Ingot",
+  "minecraft:dirt": "Dirt",
+  "minecraft:dirt_path": "Dirt Path",
+  "minecraft:gold_ingot": "Gold Ingot",
+  "minecraft:grass_block": "Grass Block",
+  "minecraft:iron_ingot": "Iron Ingot",
+  "minecraft:paper": "Paper",
+  "minecraft:sugar_cane": "Sugar Cane"
+}

@@ -1,0 +1,6 @@
+{
+  "c:ingots/brass": "create:brass_ingot",
+  "c:ingots/copper": "minecraft:copper_ingot",
+  "c:ingots/gold": "minecraft:gold_ingot",
+  "c:ingots/iron": "minecraft:iron_ingot"
+}

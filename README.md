@@ -13,3 +13,9 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 ## Tests
 
     dotnet test
+
+## Licence
+
+FlowLine's code is licensed under the [MIT License](LICENSE). Its recipe data is derived from [Create](https://github.com/Creators-of-Create/Create)'s MIT-licensed recipe files; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

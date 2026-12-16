@@ -21,6 +21,9 @@ dotnet watch --project src/FlowLine.Web       # dev server with hot reload, http
 dotnet format                                 # apply .editorconfig rules
 dotnet format --verify-no-changes             # check only
 dotnet publish src/FlowLine.Web -c Release -o out   # static site lands in out/wwwroot
+
+# Regenerate recipes.json from an extracted Create source download (release tag mc1.21.1-6.0.10)
+dotnet run --project tools/FlowLine.RecipeImport -- <create-folder> --create-version 6.0.10
 ```
 
 ## Build configuration
