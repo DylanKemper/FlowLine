@@ -1,0 +1,15 @@
+{
+  "createVersion": "6.0.10",
+  "items": [
+    { "id": "minecraft:iron_ingot", "name": "Iron Ingot" },
+    { "id": "create:iron_sheet", "name": "Iron Sheet" }
+  ],
+  "recipes": [
+    {
+      "id": "create:pressing/iron_ingot",
+      "machine": "mechanical-press",
+      "inputs": [ { "item": "minecraft:iron_ingot", "count": 1 } ],
+      "outputs": [ { "item": "create:iron_sheet", "count": 1 } ]
+    }
+  ]
+}

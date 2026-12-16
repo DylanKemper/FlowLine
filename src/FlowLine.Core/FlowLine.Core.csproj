@@ -1,3 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <EmbeddedResource Include="Recipes\recipes.json" LogicalName="FlowLine.Core.Recipes.recipes.json" />
+  </ItemGroup>
+
 </Project>
