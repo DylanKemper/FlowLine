@@ -54,9 +54,26 @@ These were decided on 2026-12-04 and are recorded in full in the "Project decisi
 - **D9, data:** recipes are hand-maintained JSON embedded in Core, with a `createVersion` field. The mod's own files are never parsed or copied.
 - **D10, milestones:** (1) single-machine calculator with recipes, (2) production chains, (3) extras: forward planning from a supply, shared-shaft mode, worst-case chances, theoretical RPM.
 
+### Architecture decisions
+
+Decided on 2026-12-16. The design document's Core and Web sections describe them in full.
+
+- **A1, one engine:** the single-machine calculator is a chain with one stage. The same planner handles rounding (D3), stress, parallel machines (D8) and share links for both; the calculator's "+" button adds a stage.
+- **A2, formulas in code:** each machine is a small C# class with its formula. Recipes are data (JSON, D9). Don't move formulas into JSON.
+- **A3, settings as metadata:** machines declare their extra settings (number ranges or lists of choices, such as stack size or fan processing type) as metadata, and the UI builds the controls from it. Adding a machine still only touches Core.
+- **A4, fixed-rate machines:** a machine says whether RPM affects its speed. The Encased Fan's processing speed doesn't depend on RPM (it only needs to be turning), but several fans process items at the same time, so for the fan the lever is the **number of fans**, not RPM. The planner and UI handle both kinds.
+- **A5, item IDs:** namespaced strings such as `minecraft:cobblestone` and `create:crushed_raw_iron`. They key recipes, share links and the icon lookup.
+- **A6, share-link versions:** every share link carries a format version (`v=1`), so old links keep working after changes.
+- **Defaults:**
+  - Core works only in items per second; per minute and per hour are display-only in Web.
+  - State is a plain `CalculatorState` service with a change event; no state library.
+  - English only, numbers always use "." (fits `InvariantGlobalization`).
+  - Icons come from one swappable service keyed by item ID, falling back to FlowLine's own icon or the item's initials.
+  - Values measured in the game go into `[DataRow]` tests, each noting the Create version.
+
 ### Scope
 
-- **Milestone 1 machines:** Mechanical Press, Crushing Wheels, Millstone, Mechanical Mixer, Mechanical Saw, and Encased Fan processing (washing, smelting, smoking, haunting).
+- **Milestone 1 machines:** Mechanical Press, Crushing Wheels, Millstone, Mechanical Mixer, Mechanical Saw, and Encased Fan processing (washing, smelting, smoking, haunting). The fan's processing speed doesn't depend on RPM; more fans process more items at once (A4).
 - **Formulas** come from the Create wiki and from reading Create 6.0.10's source; the owner confirms two or three values per machine by timing them in the game. Don't copy Create code or data files.
 - **Stress (SU):** every result shows the stress the setup needs, from milestone 1.
 - **Transport limits** (belts first, then chutes, funnels, Mechanical Arms) count as chain bottlenecks in milestone 2.
@@ -67,11 +84,14 @@ These were decided on 2026-12-04 and are recorded in full in the "Project decisi
 
 ### Planned structure
 
-- Each machine derives from `MachineBase : IMachine` and describes its inputs as `MachineVariable` records (key, label, unit, min/max/step, default, solvable). The UI generates its inputs from this metadata, so adding a machine should only touch Core: the class, registration in `MachineCatalog`, and tests.
-- `MachineBase.Solve` validates inputs once for all machines and throws for inputs that are unknown, missing or out of range. Problems with valid inputs, such as a target above what 256 RPM can reach, are returned as a `SolveResult` warning, not thrown.
-- Machines call `RootSolver` (the whole-number search) rather than searching themselves, so the method lives in one place.
-- Recipe data is an **embedded resource** in Core, loaded by `RecipeCatalog` with System.Text.Json source generation (not Newtonsoft, which breaks under trimming).
-- The calculator's state is kept in the URL query string (shareable links) and in localStorage (last setup). There's no server-side storage.
+Core namespaces: `Items`, `Recipes`, `Machines`, `Planning`, `Sharing`. The design document has the full type sketches.
+
+- **Machines only go forwards.** `IMachine.OperationsPerSecond(rpm, recipe, settings)` gives one machine's rate. Machines never solve for RPM themselves; the inverse always comes from `RpmSearch` (D1), so the two directions can't disagree. Each machine also declares `SpeedEffect` (scales with RPM, or fixed rate: A4), its minimum RPM, its stress impact (SU per RPM) and its `MachineSetting` metadata (A3).
+- **Recipes turn operations into items** (D5): inputs and outputs per operation, outputs with a chance, using the expected value. `recipes.json` is an **embedded resource** in Core with a `createVersion` field, loaded by `RecipeCatalog` with System.Text.Json source generation (not Newtonsoft, which breaks under trimming).
+- **`Planner` is the one engine** (A1). It takes a `Chain` of stages (machine, recipe, settings, optional fixed RPM or machine count) and a target, and returns a `Plan`: each stage's RPM, machine count, busy %, stress and warnings, plus the actual output, total stress, speed controller count and limiting stage. The single-machine calculator is a one-stage chain.
+- **Errors:** settings that are unknown, missing or out of range throw (the UI prevents them). Valid requests that can't be met, such as a target above what 256 RPM gives, come back as warnings in the `Plan`, never as exceptions.
+- **`ShareCodec`** (Core, so it's testable) turns a chain into a versioned query string (A6) and back.
+- **Web** holds the state (`CalculatorState`), URL sync, localStorage, the unit preference and the icon service. The calculator's state lives in the URL query string (share links) and in localStorage (last setup). There's no server-side storage.
 
 ## Deployment (GitHub Pages)
 
