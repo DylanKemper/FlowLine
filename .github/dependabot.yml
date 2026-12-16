@@ -7,6 +7,12 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+    ignore:
+      # Stay on .NET 10 (LTS): framework packages' major version follows the .NET version.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
