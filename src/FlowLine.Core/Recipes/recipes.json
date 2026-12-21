@@ -1,15 +1,195 @@
 {
   "createVersion": "6.0.10",
   "items": [
-    { "id": "minecraft:iron_ingot", "name": "Iron Ingot" },
-    { "id": "create:iron_sheet", "name": "Iron Sheet" }
+    {
+      "id": "create:brass_ingot",
+      "name": "Brass Ingot"
+    },
+    {
+      "id": "create:brass_sheet",
+      "name": "Brass Sheet"
+    },
+    {
+      "id": "create:cardboard",
+      "name": "Cardboard"
+    },
+    {
+      "id": "create:copper_sheet",
+      "name": "Copper Sheet"
+    },
+    {
+      "id": "create:golden_sheet",
+      "name": "Golden Sheet"
+    },
+    {
+      "id": "create:iron_sheet",
+      "name": "Iron Sheet"
+    },
+    {
+      "id": "create:pulp",
+      "name": "Pulp"
+    },
+    {
+      "id": "minecraft:copper_ingot",
+      "name": "Copper Ingot"
+    },
+    {
+      "id": "minecraft:dirt",
+      "name": "Dirt"
+    },
+    {
+      "id": "minecraft:dirt_path",
+      "name": "Dirt Path"
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "name": "Gold Ingot"
+    },
+    {
+      "id": "minecraft:grass_block",
+      "name": "Grass Block"
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "name": "Iron Ingot"
+    },
+    {
+      "id": "minecraft:paper",
+      "name": "Paper"
+    },
+    {
+      "id": "minecraft:sugar_cane",
+      "name": "Sugar Cane"
+    }
   ],
   "recipes": [
     {
+      "id": "create:pressing/brass_ingot",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "create:brass_ingot",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:brass_sheet",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/cardboard",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "create:pulp",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:cardboard",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/copper_ingot",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "minecraft:copper_ingot",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:copper_sheet",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/gold_ingot",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "minecraft:gold_ingot",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:golden_sheet",
+          "count": 1
+        }
+      ]
+    },
+    {
       "id": "create:pressing/iron_ingot",
       "machine": "mechanical-press",
-      "inputs": [ { "item": "minecraft:iron_ingot", "count": 1 } ],
-      "outputs": [ { "item": "create:iron_sheet", "count": 1 } ]
+      "inputs": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "create:iron_sheet",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/path",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "minecraft:dirt",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:dirt_path",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/path_from_grass",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "minecraft:grass_block",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:dirt_path",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "create:pressing/sugar_cane",
+      "machine": "mechanical-press",
+      "inputs": [
+        {
+          "item": "minecraft:sugar_cane",
+          "count": 1
+        }
+      ],
+      "outputs": [
+        {
+          "item": "minecraft:paper",
+          "count": 1
+        }
+      ]
     }
   ]
 }
