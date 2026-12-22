@@ -103,6 +103,16 @@ public class PlannerTargetRateTests
     }
 
     [TestMethod]
+    public void HugeTarget_OneMachine_SuggestsTheMostMachinesPossible_NotOne()
+    {
+        // 1e10/s needs about 3.9 billion machines, more than an int holds.
+        var warning = PlanOne(Scaling(fixedCount: 1), new TargetRate(B, 1e10)).Stages[0].Warnings.Single();
+
+        Assert.AreEqual("needs-more-machines", warning.Code);
+        Assert.AreEqual(int.MaxValue, warning.SuggestedCount);
+    }
+
+    [TestMethod]
     public void FixedRpmAndCount_TooSlow_WarnsWithSuggestedCount()
     {
         var plan = PlanOne(Scaling(fixedRpm: 100, fixedCount: 2), new TargetRate(B, 3));
