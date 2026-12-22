@@ -17,13 +17,13 @@ public class PlannerValidationTests
     [TestMethod]
     public void NoStages_Fails()
     {
-        Assert.ThrowsExactly<ArgumentException>(() => Planner.Plan(new Chain([], new FixedSpeeds())));
+        Assert.ThrowsExactly<ArgumentException>(() => TestPlanner.Plan(new Chain([], new FixedSpeeds())));
     }
 
     [TestMethod]
     public void MoreThanOneStage_IsNotSupportedUntilMilestone2()
     {
-        Assert.ThrowsExactly<NotSupportedException>(() => Planner.Plan(new Chain([Good, Good], new FixedSpeeds())));
+        Assert.ThrowsExactly<NotSupportedException>(() => TestPlanner.Plan(new Chain([Good, Good], new FixedSpeeds())));
     }
 
     [TestMethod]

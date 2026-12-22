@@ -94,12 +94,12 @@ internal static class PlannerTestData
         }
         """;
 
-    public static readonly Planner Planner = new(
+    public static readonly Planner TestPlanner = new(
         new MachineCatalog([new FakeScalingMachine(), new FakeFixedRateMachine()]),
         RecipeCatalog.FromJson(RecipesJson));
 
     /// <summary>Plans a one-stage chain.</summary>
-    public static Plan PlanOne(Stage stage, Goal goal) => Planner.Plan(new Chain([stage], goal));
+    public static Plan PlanOne(Stage stage, Goal goal) => TestPlanner.Plan(new Chain([stage], goal));
 
     public static SettingValues Settings(params (string Key, string Value)[] values) =>
         new(values.ToDictionary(v => v.Key, v => v.Value));
