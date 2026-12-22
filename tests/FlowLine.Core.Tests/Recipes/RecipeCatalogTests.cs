@@ -1,4 +1,5 @@
 using FlowLine.Core.Items;
+using FlowLine.Core.Machines;
 using FlowLine.Core.Recipes;
 
 namespace FlowLine.Core.Tests.Recipes;
@@ -7,13 +8,6 @@ namespace FlowLine.Core.Tests.Recipes;
 [TestClass]
 public class RecipeCatalogTests
 {
-    // Milestone 1 machines. Replaced by the real MachineCatalog once the press is added in step 5.
-    private static readonly string[] KnownMachineIds =
-    [
-        "mechanical-press", "crushing-wheels", "millstone",
-        "mechanical-mixer", "mechanical-saw", "encased-fan",
-    ];
-
     private static readonly ItemId IronIngot = new("minecraft:iron_ingot");
     private static readonly ItemId IronSheet = new("create:iron_sheet");
     private const string IronSheetRecipe = "create:pressing/iron_ingot";
@@ -34,11 +28,13 @@ public class RecipeCatalogTests
     }
 
     [TestMethod]
-    public void EveryRecipe_UsesAKnownMachine()
+    public void EveryRecipe_UsesAMachineInTheBuiltInCatalog()
     {
+        var machines = new MachineCatalog();
+
         foreach (var recipe in Catalog.Recipes)
         {
-            CollectionAssert.Contains(KnownMachineIds, recipe.Machine, $"Recipe {recipe.Id} uses unknown machine '{recipe.Machine}'.");
+            Assert.IsNotNull(machines.Find(recipe.Machine), $"Recipe {recipe.Id} uses unknown machine '{recipe.Machine}'.");
         }
     }
 

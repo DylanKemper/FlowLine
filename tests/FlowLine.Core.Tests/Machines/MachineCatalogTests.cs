@@ -36,4 +36,10 @@ public class MachineCatalogTests
 
         Assert.Contains("fake-scaling", ex.Message);
     }
+
+    [TestMethod]
+    public void BuiltIn_HasTheMechanicalPress()
+    {
+        Assert.IsInstanceOfType<MechanicalPress>(new MachineCatalog().Find("mechanical-press"));
+    }
 }

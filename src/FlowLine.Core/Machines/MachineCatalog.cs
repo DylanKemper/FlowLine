@@ -5,6 +5,12 @@ public sealed class MachineCatalog
 {
     private readonly Dictionary<string, IMachine> byId = [];
 
+    /// <summary>The machines built into FlowLine.</summary>
+    public MachineCatalog()
+        : this([new MechanicalPress()])
+    {
+    }
+
     public MachineCatalog(IEnumerable<IMachine> machines)
     {
         ArgumentNullException.ThrowIfNull(machines);
