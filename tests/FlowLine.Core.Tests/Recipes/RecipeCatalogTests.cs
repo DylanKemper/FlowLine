@@ -7,7 +7,7 @@ namespace FlowLine.Core.Tests.Recipes;
 [TestClass]
 public class RecipeCatalogTests
 {
-    // Milestone 1 machines. Replaced by MachineCatalog in step 4.
+    // Milestone 1 machines. Replaced by the real MachineCatalog once the press is added in step 5.
     private static readonly string[] KnownMachineIds =
     [
         "mechanical-press", "crushing-wheels", "millstone",
