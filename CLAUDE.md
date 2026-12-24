@@ -14,10 +14,10 @@ Last updated 2026-12-24. Update this section in the PR that finishes a step.
 
 - **Done, steps 1–5:** Core cleanup, items and recipes, the recipe import tool, the machine contract and one-stage `Planner`, and the Mechanical Press. `recipes.json` has the 8 base pressing recipes.
 - **In progress, step 6 (calculator page), split into three PRs:**
-  - **6a** (`feature/calculator-state`): `CalculatorState`, `AddFlowLine()` and a rough unstyled page at `/`. Code and tests are done; waiting for the PR to merge.
+  - **6a** (`feature/calculator-state`): `CalculatorState`, `AddFlowLine()` and a rough unstyled page at `/`. Merged (PR 18).
   - **6b:** the real components and styling, following the mockup at https://claude.ai/artifact/Nvt8F2DEPyuZj5zEwrotp1. JetBrains Mono, self-hosted.
   - **6c:** phone layout and accessibility, checked in the browser.
-- **Still to do:** 7 Crushing Wheels; 8 Millstone, Mixer and Saw; 9 Encased Fan; 10 share links and remembered setup; 11 offline and polish; 12 launch.
+- **Still to do:** 7 Crushing Wheels; 8 Millstone, Mixer and Saw; 9 Encased Fan; 10 share links and remembered setup; 11 polish (manifest, icons, loading screen; offline install already works); 12 launch.
 
 ## How the owner likes to work
 
@@ -136,7 +136,8 @@ Core namespaces: `Items`, `Recipes`, `Machines`, `Planning`, `Sharing`. The desi
 - The site is served from `/FlowLine/`, not `/`. CI rewrites `<base href="/" />` in `index.html` using the repo name, so keep that tag exactly as it is.
 - In Razor, write links **without a leading slash** (`href="machine/..."`). Links resolve against `<base href>`, and a leading slash breaks them on Pages.
 - CI copies `index.html` to `404.html` so direct links to routes work, and adds `.nojekyll` so `_framework/` is served.
-- Known issue: editing `index.html` after publish invalidates its hash in the service worker's asset manifest, which can break offline install (integrity errors) even though the site works online. This is to be fixed in step 11.
+- CI rewrites the `<base href>` **before** `dotnet publish`. Publishing records a hash of every file for the service worker, so never change a published file that is listed in `service-worker-assets.js`: browsers would reject the offline install.
+- The service worker only saves the file types listed in `service-worker.published.js`. `.woff2` is not in that list yet, so add it with the self-hosted font in step 6b.
 
 ## Porting from the old repo
 
