@@ -1,1 +1,102 @@
-@* STUB: the rough calculator page goes here. *@
+@page "/"
+@using System.Globalization
+@using FlowLine.Core.Items
+@using FlowLine.Core.Planning
+@using FlowLine.Core.Recipes
+@using FlowLine.Web.State
+@implements IDisposable
+@inject CalculatorState State
+@inject RecipeCatalog Catalog
+
+@* Step 6a: a rough page with no styling, to prove the state works end to end. Step 6b restyles it. *@
+
+<PageTitle>FlowLine calculator</PageTitle>
+
+<h1>@State.Machine.Name</h1>
+
+<h2>Recipe</h2>
+<ul>
+    @foreach (var recipe in State.Recipes)
+    {
+        <li>
+            <button type="button" data-recipe="@recipe.Id"
+                    aria-pressed="@(recipe == State.Recipe ? "true" : "false")"
+                    @onclick="() => State.SelectRecipe(recipe.Id)">
+                @NameOf(recipe.Outputs[0].Item) from @NameOf(recipe.Inputs[0].Item)
+            </button>
+        </li>
+    }
+</ul>
+
+<h2>Speed and rate</h2>
+<p>
+    <label for="target">@NameOf(State.Recipe.Outputs[0].Item) per second</label>
+    <input id="target" type="text" inputmode="decimal" value="@ShownRate" @onchange="OnTargetChanged" />
+</p>
+<p>
+    <label for="rpm">Speed in RPM</label>
+    <input id="rpm" type="text" inputmode="numeric" value="@State.Rpm" @onchange="OnRpmChanged" />
+</p>
+<p>
+    <label for="count">Number of machines</label>
+    <input id="count" type="text" inputmode="numeric" value="@State.MachineCount" @onchange="OnCountChanged" />
+</p>
+
+<h2>Result</h2>
+<p id="result-rpm">Set your speed controller to @State.Rpm RPM</p>
+<p id="result-rate">You'll get @Format(State.Plan.Output.PerSecond) @NameOf(State.Plan.Output.Item) per second</p>
+<p id="result-stress">Stress: @State.Plan.TotalStress.ToString("0", CultureInfo.InvariantCulture) SU</p>
+
+@if (State.Warning is { } warning)
+{
+    <div id="warning" role="status">
+        <p>@warning.Message</p>
+        @if (warning.SuggestedCount is int suggested)
+        {
+            <button id="use-suggested" type="button" @onclick="State.UseSuggestedCount">Use @suggested machines</button>
+        }
+    </div>
+}
+
+@code {
+    // The target box shows what the player asked for, or what they get when they set the RPM.
+    private string ShownRate => Format(State.Mode == CalculatorMode.Target ? State.TargetPerSecond : State.Plan.Output.PerSecond);
+
+    protected override void OnInitialized() => State.Changed += OnStateChanged;
+
+    public void Dispose() => State.Changed -= OnStateChanged;
+
+    private void OnStateChanged() => InvokeAsync(StateHasChanged);
+
+    // Typed text is only used if it parses. Step 6b adds error messages for text that doesn't.
+    private void OnTargetChanged(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var perSecond)
+            && double.IsFinite(perSecond) && perSecond >= 0)
+        {
+            State.SetTarget(perSecond);
+        }
+    }
+
+    private void OnRpmChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var rpm)
+            && rpm <= RpmSearch.MaxRpm)
+        {
+            State.SetRpm(rpm);
+        }
+    }
+
+    private void OnCountChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var count)
+            && count >= 1)
+        {
+            State.SetCount(count);
+        }
+    }
+
+    private string NameOf(ItemId id) => Catalog.FindItem(id)?.Name ?? id.Value;
+
+    private static string Format(double perSecond) => perSecond.ToString("0.00", CultureInfo.InvariantCulture);
+}
