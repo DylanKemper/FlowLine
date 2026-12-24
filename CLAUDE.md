@@ -6,7 +6,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 FlowLine is a calculator for the Minecraft **Create** mod: it converts between a machine's RPM and its item throughput (items/sec). It's a standalone **Blazor WebAssembly** app (.NET 10) with no backend. Everything runs in the browser and it's hosted as static files on GitHub Pages at https://dylankemper.github.io/FlowLine/.
 
-The project is mid-migration from an older Windows Forms app (`C:\Users\kempe\OneDrive\Documents\Coding\Create Mod Logic`, .NET Framework 4.8). Code is being ported across by hand, following the design document and step-by-step guide at https://claude.ai/artifact/9GLS587NnNUDgE7jWFco2j (Parts E–I are still to do). As of this writing, the Core and test projects are empty and Web is the Blazor template.
+The project is mid-migration from an older Windows Forms app (`C:\Users\kempe\OneDrive\Documents\Coding\Create Mod Logic`, .NET Framework 4.8). Code is being ported across by hand, following the design document at https://claude.ai/artifact/9GLS587NnNUDgE7jWFco2j, whose section 12 has the full 12-step plan for milestone 1.
+
+### Current progress
+
+Last updated 2026-12-24. Update this section in the PR that finishes a step.
+
+- **Done, steps 1–5:** Core cleanup, items and recipes, the recipe import tool, the machine contract and one-stage `Planner`, and the Mechanical Press. `recipes.json` has the 8 base pressing recipes.
+- **In progress, step 6 (calculator page), split into three PRs:**
+  - **6a** (`feature/calculator-state`): `CalculatorState`, `AddFlowLine()` and a rough unstyled page. The tests are written; the code is still stubs, so the 35 Web tests fail.
+  - **6b:** the real components and styling, following the mockup at https://claude.ai/artifact/Nvt8F2DEPyuZj5zEwrotp1. JetBrains Mono, self-hosted.
+  - **6c:** phone layout and accessibility, checked in the browser.
+- **Still to do:** 7 Crushing Wheels; 8 Millstone, Mixer and Saw; 9 Encased Fan; 10 share links and remembered setup; 11 offline and polish; 12 launch.
+
+## How the owner likes to work
+
+- **Tests first.** For each step, write the tests (with stubs so they compile) and show that they fail. Then give the owner the code in chat to type in themselves, unless they ask you to implement it. Check that the code passes before handing it over, and leave the stubs in place.
+- **Check their version** when they say it's done: run every test and `dotnet format --verify-no-changes`, and explain anything that's wrong so they can fix it.
+- **Explain new code file by file:** what it does, why, and how it connects to the rest of the app.
+- **Keep PRs small.** Split a big step into parts that can each be reviewed alone.
+- **Recommend one option** with the reasons when there's a choice to make.
+- **Commit and push only when asked.** The owner opens and merges the PRs.
+- **Ask before downloading anything.**
+- **Start a new chat for each step or PR.** Keep "Current progress" above up to date so the next chat can pick up from it.
 
 ## Commands
 
@@ -37,7 +59,7 @@ dotnet run --project tools/FlowLine.RecipeImport -- <create-folder> --create-ver
 
 Solution `FlowLine.slnx`:
 
-- `src/FlowLine.Core`: all calculation logic (machines, the RPM search, recipe data). It must stay free of browser and Blazor dependencies (no `IJSRuntime`, `NavigationManager` and so on), so it can be tested without a browser. The MathNet.Numerics package reference is left over from scaffolding and is to be removed (decision D1).
+- `src/FlowLine.Core`: all calculation logic (machines, the RPM search, recipe data). It must stay free of browser and Blazor dependencies (no `IJSRuntime`, `NavigationManager` and so on), so it can be tested without a browser.
 - `src/FlowLine.Web`: Blazor WASM UI with the PWA option (service worker plus manifest). It references Core.
 - `tests/FlowLine.Core.Tests` and `tests/FlowLine.Web.Tests`, one for each project.
 
@@ -85,6 +107,17 @@ Decided on 2026-12-16. The design document's Core and Web sections describe them
 - **Phones are first-class:** every screen, chains included, needs a designed phone-width layout.
 - **Share links:** single-machine setups in the URL as they are; chain links compressed.
 
+### Design direction
+
+Chosen on 2026-12-22 for the calculator page. The mockup linked under "Current progress" shows it.
+
+- **Look:** close to vanilla Minecraft menus and Create's Ponder screen: dark, simple panels, bevelled stone-style buttons, inset inventory slots for items, and brass as the one accent colour. Kirk McDonald's Factorio calculator is the reference for dark, simple text.
+- **Original CSS only.** Never copy game textures or Mojang's font.
+- **Font:** JetBrains Mono (SIL OFL), self-hosted so the app works offline, and listed in `THIRD-PARTY-NOTICES.md`. A pixel font was tried and rejected as hard to read.
+- **Accessibility:** touch targets of at least 44 px, text contrast of at least 4.5:1, a real label on every input, visible keyboard focus, clear messages for invalid input, and no looping animation when the device asks for reduced motion.
+- **Chains (milestone 2):** structured like Satisfactory Tools' planner, but with much less on screen, because the owner found that one overwhelming.
+- Use the frontend-design skill for UI work, if it's available.
+
 ### Planned structure
 
 Core namespaces: `Items`, `Recipes`, `Machines`, `Planning`, `Sharing`. The design document has the full type sketches.
@@ -103,7 +136,7 @@ Core namespaces: `Items`, `Recipes`, `Machines`, `Planning`, `Sharing`. The desi
 - The site is served from `/FlowLine/`, not `/`. CI rewrites `<base href="/" />` in `index.html` using the repo name, so keep that tag exactly as it is.
 - In Razor, write links **without a leading slash** (`href="machine/..."`). Links resolve against `<base href>`, and a leading slash breaks them on Pages.
 - CI copies `index.html` to `404.html` so direct links to routes work, and adds `.nojekyll` so `_framework/` is served.
-- Known issue: editing `index.html` after publish invalidates its hash in the service worker's asset manifest, which can break offline install (integrity errors) even though the site works online. This is to be fixed in Part H.
+- Known issue: editing `index.html` after publish invalidates its hash in the service worker's asset manifest, which can break offline install (integrity errors) even though the site works online. This is to be fixed in step 11.
 
 ## Porting from the old repo
 
