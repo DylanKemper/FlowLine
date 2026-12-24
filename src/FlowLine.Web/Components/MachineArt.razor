@@ -1,0 +1,31 @@
+@using System.Globalization
+
+@* Decoration only, drawn for FlowLine. Nothing here is copied from the game. *@
+<div class="machine-art" aria-hidden="true">
+    @if (MachineId == "mechanical-press")
+    {
+        <svg class="machine-drawing" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <path fill="#5D5D57" d="M1 1h14v6H1z" />
+            <path fill="#9A9A92" d="M2 2h12v4H2z" />
+            <path fill="#3B3B38" d="M7 7h2v4H7z" />
+            <path fill="#D8D8D8" d="M3 11h10v3H3z" />
+            <path fill="#7A7A7A" d="M3 13h10v1H3z" />
+        </svg>
+    }
+    <svg class="cog" viewBox="0 0 16 16" shape-rendering="crispEdges" style="@CogStyle">
+        <path fill="#D9A441" stroke="#000" stroke-width=".6" d="M6 0h4v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V6h2V4h2V2h2z" />
+        <path fill="#5A3F12" d="M6 6h4v4H6z" />
+    </svg>
+</div>
+
+@code {
+    /// <summary>The machine's ID. Machines without a drawing yet only show the cog.</summary>
+    [Parameter, EditorRequired] public string MachineId { get; set; } = "";
+
+    [Parameter, EditorRequired] public int Rpm { get; set; }
+
+    // Slower than in the game (2.4 seconds a turn at 64 RPM), so it's calm to look at.
+    private string CogStyle => Rpm > 0
+        ? $"animation-duration: {(2.4 * 64 / Rpm).ToString("0.00", CultureInfo.InvariantCulture)}s"
+        : "animation: none";
+}

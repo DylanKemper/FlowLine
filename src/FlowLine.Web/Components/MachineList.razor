@@ -1,0 +1,39 @@
+@using FlowLine.Core.Machines
+@using FlowLine.Web.State
+@inject MachineCatalog Machines
+
+<aside class="machines" aria-labelledby="machines-heading">
+    <h2 id="machines-heading">Machines</h2>
+    <div class="machine-list">
+        @foreach (var machine in Machines.All)
+        {
+            <button type="button" class="btn" data-machine="@machine.Id"
+                    aria-pressed="@(machine == State.Machine ? "true" : "false")" @onclick="() => Select(machine)">
+                @machine.Name
+            </button>
+        }
+        @foreach (var name in StillToCome)
+        {
+            <button type="button" class="btn" disabled>@name (soon)</button>
+        }
+    </div>
+</aside>
+
+@code {
+    private static readonly string[] Planned =
+        ["Mechanical Press", "Crushing Wheels", "Millstone", "Mechanical Mixer", "Mechanical Saw", "Encased Fan"];
+
+    [Parameter, EditorRequired] public CalculatorState State { get; set; } = default!;
+
+    // A machine leaves this list by itself as soon as it's added to the catalog.
+    private IEnumerable<string> StillToCome => Planned.Where(name => Machines.All.All(m => m.Name != name));
+
+    private void Select(IMachine machine)
+    {
+        // Selecting a machine starts with its first recipe, so don't do that for the one already chosen.
+        if (machine != State.Machine)
+        {
+            State.SelectMachine(machine.Id);
+        }
+    }
+}

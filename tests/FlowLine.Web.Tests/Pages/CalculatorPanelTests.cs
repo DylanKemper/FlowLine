@@ -1,7 +1,6 @@
 using Bunit;
 
 using FlowLine.Web.Components;
-using FlowLine.Web.Pages;
 using FlowLine.Web.State;
 
 namespace FlowLine.Web.Tests.Pages;
@@ -18,7 +17,7 @@ public sealed class CalculatorPanelTests : BunitContext
     [TestMethod]
     public void ThePage_UsesEveryPanel()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         Assert.HasCount(1, page.FindComponents<RecipePicker>());
         Assert.HasCount(1, page.FindComponents<MachinePanel>());
@@ -29,7 +28,7 @@ public sealed class CalculatorPanelTests : BunitContext
     [TestMethod]
     public void PickingARecipe_UpdatesEveryPanel()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find("[data-recipe='create:pressing/sugar_cane']").Click();
 
@@ -43,7 +42,7 @@ public sealed class CalculatorPanelTests : BunitContext
     [TestMethod]
     public void ChangingTheUnit_UpdatesTheMachinePanel()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find("[data-unit=hour]").Click();
 

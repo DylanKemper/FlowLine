@@ -17,8 +17,8 @@ Last updated 2026-12-24. Update this section in the PR that finishes a step.
   - **6a** (`feature/calculator-state`): `CalculatorState`, `AddFlowLine()` and a rough unstyled page at `/`. Merged (PR 18).
   - **6b:** the real components and styling, following the mockup at https://claude.ai/artifact/Nvt8F2DEPyuZj5zEwrotp1. Split into three PRs:
     - **Inputs and units** (`feature/calculator-inputs`): `NumberField`, `UnitSwitch` and `UnitPreference`. Merged (PR 20).
-    - **Panels** (`feature/calculator-panels`): `RecipePicker`, `MachinePanel`, `WarningPanel`, `ResultPanel`, and `ItemIcons` for item names, initials and colours.
-    - **Look:** page layout, header, footer, machine list, press drawing and arrows, styling, and JetBrains Mono, self-hosted.
+    - **Panels** (`feature/calculator-panels`): `RecipePicker`, `MachinePanel`, `WarningPanel`, `ResultPanel`, and `ItemIcons` for item names, initials and colours. Merged (PR 21).
+    - **Look** (`feature/calculator-look`): page layout, header, footer, `MachineList`, `MachineArt`, all styling in `wwwroot/css/app.css`, and JetBrains Mono, self-hosted in `wwwroot/fonts`.
   - **6c:** phone layout and accessibility, checked in the browser.
 - **Still to do:** 7 Crushing Wheels; 8 Millstone, Mixer and Saw; 9 Encased Fan; 10 share links and remembered setup; 11 polish (manifest, icons, loading screen; offline install already works); 12 launch.
 
@@ -140,7 +140,7 @@ Core namespaces: `Items`, `Recipes`, `Machines`, `Planning`, `Sharing`. The desi
 - In Razor, write links **without a leading slash** (`href="machine/..."`). Links resolve against `<base href>`, and a leading slash breaks them on Pages.
 - CI copies `index.html` to `404.html` so direct links to routes work, and adds `.nojekyll` so `_framework/` is served.
 - CI rewrites the `<base href>` **before** `dotnet publish`. Publishing records a hash of every file for the service worker, so never change a published file that is listed in `service-worker-assets.js`: browsers would reject the offline install.
-- The service worker only saves the file types listed in `service-worker.published.js`. `.woff2` is not in that list yet, so add it with the self-hosted font in step 6b.
+- The service worker only saves the file types listed in `service-worker.published.js`. Add any new type there, or it will be missing offline.
 
 ## Porting from the old repo
 

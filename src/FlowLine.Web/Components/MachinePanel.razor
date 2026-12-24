@@ -9,6 +9,7 @@
     }
     <span class="arrow" aria-hidden="true"></span>
     <div class="machine">
+        <MachineArt MachineId="@State.Machine.Id" Rpm="Stage.Rpm" />
         <span class="machine-name">@State.Machine.Name</span>
         <span id="machine-speed">@(Stage.MachineCount > 1 ? $"{Stage.MachineCount} × " : "")@Stage.Rpm RPM</span>
     </div>

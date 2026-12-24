@@ -1,6 +1,5 @@
 using Bunit;
 
-using FlowLine.Web.Pages;
 using FlowLine.Web.State;
 
 namespace FlowLine.Web.Tests.Pages;
@@ -19,7 +18,7 @@ public sealed class CalculatorInputTests : BunitContext
     [DataRow("hour", "3600.00")]
     public void ChangingTheUnit_ConvertsTheRates_ButNotTheRpm(string unit, string expected)
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find($"[data-unit={unit}]").Click();
 
@@ -33,7 +32,7 @@ public sealed class CalculatorInputTests : BunitContext
     [TestMethod]
     public void TheUnitSwitch_ShowsWhichUnitIsOn()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
         Assert.AreEqual("true", page.Find("[data-unit=second]").GetAttribute("aria-pressed"));
 
         page.Find("[data-unit=minute]").Click();
@@ -45,7 +44,7 @@ public sealed class CalculatorInputTests : BunitContext
     [TestMethod]
     public void TypingARatePerMinute_FindsTheSameRpmAsPerSecond()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
         page.Find("[data-unit=minute]").Click();
 
         page.Find("#target").Change("90");
@@ -62,7 +61,7 @@ public sealed class CalculatorInputTests : BunitContext
     [DataRow("#count", "99999999999")]
     public void BadText_IsMarked_AndTheResultStaysTheSame(string box, string text)
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find(box).Change(text);
 
@@ -74,7 +73,7 @@ public sealed class CalculatorInputTests : BunitContext
     [TestMethod]
     public void TheRpmSlider_SetsTheRpm()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find("#rpm-slider").Input("256");
 
@@ -85,7 +84,7 @@ public sealed class CalculatorInputTests : BunitContext
     [TestMethod]
     public void TheCountButtons_AddAndRemovePresses()
     {
-        var page = Render<Calculator>();
+        var page = this.RenderCalculatorInLayout();
 
         page.Find("#count-more").Click();
         Assert.AreEqual("2", page.Find("#count").GetAttribute("value"));
