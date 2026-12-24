@@ -1,0 +1,14 @@
+@using FlowLine.Web.State
+@inject UnitPreference Preference
+
+<div class="unit-switch" role="group" aria-label="Show rates per">
+    <span aria-hidden="true">Rates per</span>
+    @foreach (var unit in Enum.GetValues<RateUnit>())
+    {
+        <button type="button" class="btn" data-unit="@unit.Word()"
+                aria-pressed="@(unit == Preference.Unit ? "true" : "false")"
+                @onclick="() => Preference.Set(unit)">
+            @unit.Word()
+        </button>
+    }
+</div>

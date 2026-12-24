@@ -7,10 +7,13 @@
 @implements IDisposable
 @inject CalculatorState State
 @inject RecipeCatalog Catalog
+@inject UnitPreference Units
 
-@* Step 6a: a rough page with no styling, to prove the state works end to end. Step 6b restyles it. *@
+@* The number fields and unit switch are finished. The rest of the page is still rough until later in step 6b. *@
 
 <PageTitle>FlowLine calculator</PageTitle>
+
+<UnitSwitch />
 
 <h1>@State.Machine.Name</h1>
 
@@ -29,22 +32,29 @@
 </ul>
 
 <h2>Speed and rate</h2>
-<p>
-    <label for="target">@NameOf(State.Recipe.Outputs[0].Item) per second</label>
-    <input id="target" type="text" inputmode="decimal" value="@ShownRate" @onchange="OnTargetChanged" />
-</p>
-<p>
-    <label for="rpm">Speed in RPM</label>
-    <input id="rpm" type="text" inputmode="numeric" value="@State.Rpm" @onchange="OnRpmChanged" />
-</p>
-<p>
-    <label for="count">Number of machines</label>
-    <input id="count" type="text" inputmode="numeric" value="@State.MachineCount" @onchange="OnCountChanged" />
-</p>
+<NumberField Id="target" Label="@($"{OutputName} per {Units.Unit.Word()}")"
+             Help="Type the rate you want. FlowLine finds the lowest RPM that reaches it."
+             Error="Enter a number, like 1.5."
+             Value="ShownRate" ValueChanged="SetShownRate"
+             Decimals="2" Step="Units.Unit.ButtonStep()"
+             SliderMax="SliderTopPerSecond * Units.Unit.Seconds()" SliderStep="Units.Unit.SliderStep()"
+             SliderUnit="@($"{OutputName} per {Units.Unit.Word()}")" />
+<NumberField Id="rpm" Label="Speed in RPM"
+             Help="From 1 to 256 RPM, the fastest a speed controller can go."
+             Error="Enter a whole number from 1 to 256."
+             Value="State.Rpm" ValueChanged="rpm => State.SetRpm((int)rpm)"
+             Min="1" Max="RpmSearch.MaxRpm" SliderMax="RpmSearch.MaxRpm" SliderUnit="RPM"
+             LessLabel="Slower" MoreLabel="Faster" />
+<NumberField Id="count" Label="Number of machines"
+             Help="Machines on one shaft all turn at the same RPM. Each one needs its own supply of items."
+             Error="Enter a whole number, 1 or more."
+             Value="State.MachineCount" ValueChanged="count => State.SetCount((int)count)"
+             Min="1" Max="int.MaxValue"
+             LessLabel="One fewer machine" MoreLabel="One more machine" />
 
 <h2>Result</h2>
 <p id="result-rpm">Set your speed controller to @State.Rpm RPM</p>
-<p id="result-rate">You'll get @Format(State.Plan.Output.PerSecond) @NameOf(State.Plan.Output.Item) per second</p>
+<p id="result-rate">You'll get @Format(State.Plan.Output.PerSecond * Units.Unit.Seconds()) @OutputName per @Units.Unit.Word()</p>
 <p id="result-stress">Stress: @State.Plan.TotalStress.ToString("0", CultureInfo.InvariantCulture) SU</p>
 
 @if (State.Warning is { } warning)
@@ -59,44 +69,33 @@
 }
 
 @code {
+    /// <summary>The rate slider's right-hand end: a little more than two presses make at 256 RPM.</summary>
+    private const double SliderTopPerSecond = 4;
+
+    private string OutputName => NameOf(State.Plan.Output.Item);
+
     // The target box shows what the player asked for, or what they get when they set the RPM.
-    private string ShownRate => Format(State.Mode == CalculatorMode.Target ? State.TargetPerSecond : State.Plan.Output.PerSecond);
+    private double ShownRate =>
+        (State.Mode == CalculatorMode.Target ? State.TargetPerSecond : State.Plan.Output.PerSecond) * Units.Unit.Seconds();
 
-    protected override void OnInitialized() => State.Changed += OnStateChanged;
-
-    public void Dispose() => State.Changed -= OnStateChanged;
-
-    private void OnStateChanged() => InvokeAsync(StateHasChanged);
-
-    // Typed text is only used if it parses. Step 6b adds error messages for text that doesn't.
-    private void OnTargetChanged(ChangeEventArgs e)
+    protected override void OnInitialized()
     {
-        if (double.TryParse(e.Value?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var perSecond)
-            && double.IsFinite(perSecond) && perSecond >= 0)
-        {
-            State.SetTarget(perSecond);
-        }
+        State.Changed += OnChanged;
+        Units.Changed += OnChanged;
     }
 
-    private void OnRpmChanged(ChangeEventArgs e)
+    public void Dispose()
     {
-        if (int.TryParse(e.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var rpm)
-            && rpm <= RpmSearch.MaxRpm)
-        {
-            State.SetRpm(rpm);
-        }
+        State.Changed -= OnChanged;
+        Units.Changed -= OnChanged;
     }
 
-    private void OnCountChanged(ChangeEventArgs e)
-    {
-        if (int.TryParse(e.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var count)
-            && count >= 1)
-        {
-            State.SetCount(count);
-        }
-    }
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    // The state works in items per second, whatever unit the page shows.
+    private void SetShownRate(double rate) => State.SetTarget(rate / Units.Unit.Seconds());
 
     private string NameOf(ItemId id) => Catalog.FindItem(id)?.Name ?? id.Value;
 
-    private static string Format(double perSecond) => perSecond.ToString("0.00", CultureInfo.InvariantCulture);
+    private static string Format(double rate) => rate.ToString("0.00", CultureInfo.InvariantCulture);
 }

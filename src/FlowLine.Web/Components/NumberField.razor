@@ -1,0 +1,118 @@
+@using System.Globalization
+
+<div class="number-field">
+    <label for="@Id">@Label</label>
+    <div class="number-field-row">
+        <button type="button" id="@($"{Id}-less")" class="btn" aria-label="@LessLabel"
+                disabled="@(Value <= Min)" @onclick="() => StepBy(-Step)">−</button>
+        <input id="@Id" class="fld" type="text" inputmode="@(Decimals > 0 ? "decimal" : "numeric")" autocomplete="off"
+               aria-invalid="@(badText is null ? "false" : "true")" aria-describedby="@($"{Id}-help")"
+               @bind:get="ShownText" @bind:set="OnTyped" />
+        <button type="button" id="@($"{Id}-more")" class="btn" aria-label="@MoreLabel"
+                disabled="@(Value >= Max)" @onclick="() => StepBy(Step)">+</button>
+    </div>
+    @if (SliderMax is double sliderMax)
+    {
+        @* Keep min, max and step before value: the browser limits value to the range it has at that moment. *@
+        <input id="@($"{Id}-slider")" type="range" aria-label="@Label" aria-valuetext="@($"{Format(Value)} {SliderUnit}")"
+               min="@Plain(Min)" max="@Plain(sliderMax)" step="@Plain(SliderStep)" value="@Plain(Math.Min(Value, sliderMax))"
+               @oninput="OnSlid" />
+    }
+    <p id="@($"{Id}-help")" class="@(badText is null ? "help" : "help error")" aria-live="polite">@(badText is null ? Help : Error)</p>
+</div>
+
+@code {
+    /// <summary>The text box's ID. The other parts add an ending: -less, -more, -slider and -help.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Shown under the box while the typed text is fine.</summary>
+    [Parameter] public string Help { get; set; } = "";
+
+    /// <summary>Shown instead of Help when the typed text can't be used.</summary>
+    [Parameter, EditorRequired] public string Error { get; set; } = "";
+
+    [Parameter, EditorRequired] public double Value { get; set; }
+
+    /// <summary>Only raised with a number the field accepts.</summary>
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+
+    [Parameter] public double Min { get; set; }
+
+    [Parameter] public double Max { get; set; } = double.MaxValue;
+
+    /// <summary>How much − and + change the value by.</summary>
+    [Parameter] public double Step { get; set; } = 1;
+
+    /// <summary>Decimal places to show. With 0, only whole numbers are accepted.</summary>
+    [Parameter] public int Decimals { get; set; }
+
+    /// <summary>The slider's right-hand end. Without it there's no slider.</summary>
+    [Parameter] public double? SliderMax { get; set; }
+
+    [Parameter] public double SliderStep { get; set; } = 1;
+
+    /// <summary>What screen readers say after the slider's number, such as "RPM".</summary>
+    [Parameter] public string SliderUnit { get; set; } = "";
+
+    [Parameter] public string LessLabel { get; set; } = "Less";
+
+    [Parameter] public string MoreLabel { get; set; } = "More";
+
+    // Text that can't be used stays in the box, so the player can fix it instead of retyping it.
+    private string? badText;
+    private double lastValue;
+
+    private string ShownText => badText ?? Format(Value);
+
+    protected override void OnParametersSet()
+    {
+        // A new value from the page (another field, a button, a unit change) replaces bad text.
+        if (Value != lastValue)
+        {
+            badText = null;
+            lastValue = Value;
+        }
+    }
+
+    private async Task OnTyped(string? text)
+    {
+        if (TryParse(text, out var number))
+        {
+            await Report(number);
+        }
+        else
+        {
+            badText = text ?? "";
+        }
+    }
+
+    // Rounding first removes leftovers such as 0.1 + 0.2 = 0.30000000000000004.
+    private Task StepBy(double change) => Report(Math.Clamp(Math.Round(Value + change, Decimals), Min, Max));
+
+    private Task OnSlid(ChangeEventArgs e) =>
+        TryParse(e.Value?.ToString(), out var number) ? Report(number) : Task.CompletedTask;
+
+    private Task Report(double number)
+    {
+        badText = null;
+        return ValueChanged.InvokeAsync(number);
+    }
+
+    private bool TryParse(string? text, out double number)
+    {
+        var style = NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
+        if (Decimals > 0)
+        {
+            style |= NumberStyles.AllowDecimalPoint;
+        }
+
+        return double.TryParse(text, style, CultureInfo.InvariantCulture, out number)
+            && double.IsFinite(number) && number >= Min && number <= Max;
+    }
+
+    private string Format(double number) => number.ToString($"F{Decimals}", CultureInfo.InvariantCulture);
+
+    private static string Plain(double number) => number.ToString(CultureInfo.InvariantCulture);
+}
