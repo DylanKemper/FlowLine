@@ -35,6 +35,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## JetBrains Mono (font)
+
+- **Project:** JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors
+- **Source:** https://github.com/JetBrains/JetBrainsMono, as packaged by Fontsource in `@fontsource-variable/jetbrains-mono` 5.3.0
+- **What FlowLine uses:** one unmodified file, `src/FlowLine.Web/wwwroot/fonts/jetbrains-mono-latin-wght-normal.woff2` (Latin characters, all weights)
+
+It's licensed under the SIL Open Font License, Version 1.1. The full text is next to the font, in [JetBrainsMono-LICENSE.txt](src/FlowLine.Web/wwwroot/fonts/JetBrainsMono-LICENSE.txt).
+
 ## Minecraft
 
 FlowLine refers to Minecraft items by their IDs (such as `minecraft:iron_ingot`) and names. It includes no Minecraft code or assets.

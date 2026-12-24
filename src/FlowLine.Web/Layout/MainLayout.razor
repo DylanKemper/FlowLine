@@ -1,3 +1,31 @@
-﻿@inherits LayoutComponentBase
+@using FlowLine.Core.Recipes
+@inherits LayoutComponentBase
+@inject RecipeCatalog Catalog
 
-@Body
+<header class="site-header">
+    <a class="logo" href="./">
+        <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#D9A441" d="M6 0h4v2h2v2h2v2h2v4h-2v2h-2v2h-2v2H6v-2H4v-2H2v-2H0V6h2V4h2V2h2z" />
+            <path fill="#24222A" d="M6 6h4v4H6z" />
+        </svg>
+        FlowLine
+    </a>
+    <nav aria-label="Main">
+        <NavLink href="./" Match="NavLinkMatch.All">Calculator</NavLink>
+        <span class="soon">Chains (soon)</span>
+    </nav>
+    <UnitSwitch />
+    <span class="version">Create @Catalog.CreateVersion</span>
+</header>
+
+<div class="page">
+    @Body
+</div>
+
+<footer class="site-footer">
+    <p>
+        FlowLine is a free, fan-made calculator. Recipe data comes from Create, by The Creators of Create (MIT licence).
+        <a href="https://github.com/DylanKemper/FlowLine/blob/main/THIRD-PARTY-NOTICES.md">Credits and licences</a>
+    </p>
+    <p>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</p>
+</footer>

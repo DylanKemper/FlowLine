@@ -6,40 +6,49 @@
 @inject ItemIcons Icons
 @inject UnitPreference Units
 
-@* The page redraws on every change and hands the state to its panels. They're unstyled until the last part of step 6b. *@
+@* The page redraws on every change and hands the state to its panels. The unit switch is in the header (MainLayout). *@
 
 <PageTitle>FlowLine calculator</PageTitle>
 
-<UnitSwitch />
+<div class="calculator">
+    <MachineList State="State" />
 
-<h1>@State.Machine.Name</h1>
+    <main>
+        <div>
+            <h1>@State.Machine.Name</h1>
+            <p class="intro">Goes faster at higher RPM. Each one uses @State.Machine.StressImpact stress units (SU) per RPM.</p>
+        </div>
 
-<RecipePicker State="State" />
-<MachinePanel State="State" Unit="Units.Unit" />
+        <RecipePicker State="State" />
+        <MachinePanel State="State" Unit="Units.Unit" />
 
-<h2>Speed and rate</h2>
-<NumberField Id="target" Label="@($"{OutputName} per {Units.Unit.Word()}")"
-             Help="Type the rate you want. FlowLine finds the lowest RPM that reaches it."
-             Error="Enter a number, like 1.5."
-             Value="ShownRate" ValueChanged="SetShownRate"
-             Decimals="2" Step="Units.Unit.ButtonStep()"
-             SliderMax="SliderTopPerSecond * Units.Unit.Seconds()" SliderStep="Units.Unit.SliderStep()"
-             SliderUnit="@($"{OutputName} per {Units.Unit.Word()}")" />
-<NumberField Id="rpm" Label="Speed in RPM"
-             Help="From 1 to 256 RPM, the fastest a speed controller can go."
-             Error="Enter a whole number from 1 to 256."
-             Value="State.Rpm" ValueChanged="rpm => State.SetRpm((int)rpm)"
-             Min="1" Max="RpmSearch.MaxRpm" SliderMax="RpmSearch.MaxRpm" SliderUnit="RPM"
-             LessLabel="Slower" MoreLabel="Faster" />
-<NumberField Id="count" Label="Number of machines"
-             Help="Machines on one shaft all turn at the same RPM. Each one needs its own supply of items."
-             Error="Enter a whole number, 1 or more."
-             Value="State.MachineCount" ValueChanged="count => State.SetCount((int)count)"
-             Min="1" Max="int.MaxValue"
-             LessLabel="One fewer machine" MoreLabel="One more machine" />
+        <section class="controls" aria-labelledby="controls-heading">
+            <h2 id="controls-heading" class="visually-hidden">Speed and rate</h2>
+            <NumberField Id="target" Label="@($"{OutputName} per {Units.Unit.Word()}")"
+                         Help="Type the rate you want. FlowLine finds the lowest RPM that reaches it."
+                         Error="Enter a number, like 1.5."
+                         Value="ShownRate" ValueChanged="SetShownRate"
+                         Decimals="2" Step="Units.Unit.ButtonStep()"
+                         SliderMax="SliderTopPerSecond * Units.Unit.Seconds()" SliderStep="Units.Unit.SliderStep()"
+                         SliderUnit="@($"{OutputName} per {Units.Unit.Word()}")" />
+            <NumberField Id="rpm" Label="Speed in RPM"
+                         Help="From 1 to 256 RPM, the fastest a speed controller can go."
+                         Error="Enter a whole number from 1 to 256."
+                         Value="State.Rpm" ValueChanged="rpm => State.SetRpm((int)rpm)"
+                         Min="1" Max="RpmSearch.MaxRpm" SliderMax="RpmSearch.MaxRpm" SliderUnit="RPM"
+                         LessLabel="Slower" MoreLabel="Faster" />
+            <NumberField Id="count" Label="Number of machines"
+                         Help="Machines on one shaft all turn at the same RPM. Each one needs its own supply of items."
+                         Error="Enter a whole number, 1 or more."
+                         Value="State.MachineCount" ValueChanged="count => State.SetCount((int)count)"
+                         Min="1" Max="int.MaxValue"
+                         LessLabel="One fewer machine" MoreLabel="One more machine" />
+        </section>
 
-<WarningPanel State="State" />
-<ResultPanel State="State" Unit="Units.Unit" />
+        <WarningPanel State="State" />
+        <ResultPanel State="State" Unit="Units.Unit" />
+    </main>
+</div>
 
 @code {
     /// <summary>The rate slider's right-hand end: a little more than two presses make at 256 RPM.</summary>
