@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace FlowLine.Web.State;
 
 /// <summary>The time unit rates are shown in. Core always works in items per second.</summary>
@@ -45,4 +47,17 @@ public static class RateUnitExtensions
         RateUnit.Hour => 30,
         _ => throw new ArgumentOutOfRangeException(nameof(unit)),
     };
+
+    /// <summary>The short form after a number, such as "/min".</summary>
+    public static string Suffix(this RateUnit unit) => unit switch
+    {
+        RateUnit.Second => "/s",
+        RateUnit.Minute => "/min",
+        RateUnit.Hour => "/h",
+        _ => throw new ArgumentOutOfRangeException(nameof(unit)),
+    };
+
+    /// <summary>A per-second rate shown in this unit with 2 decimal places, such as "60.00".</summary>
+    public static string Show(this RateUnit unit, double perSecond) =>
+        (perSecond * unit.Seconds()).ToString("0.00", CultureInfo.InvariantCulture);
 }

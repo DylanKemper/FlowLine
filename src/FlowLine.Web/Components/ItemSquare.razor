@@ -1,0 +1,14 @@
+@using FlowLine.Core.Items
+@using FlowLine.Web.State
+@inject ItemIcons Icons
+
+@* Decoration only: the item's name is always written next to it. *@
+<span class="item-square" aria-hidden="true" style="background: @icon.Background; color: @icon.Ink">@icon.Initials</span>
+
+@code {
+    private ItemIcon icon = default!;
+
+    [Parameter, EditorRequired] public ItemId Item { get; set; }
+
+    protected override void OnParametersSet() => icon = Icons.For(Item);
+}

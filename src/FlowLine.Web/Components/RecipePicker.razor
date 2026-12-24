@@ -1,0 +1,28 @@
+@using FlowLine.Web.State
+@inject ItemIcons Icons
+
+<section class="recipe-picker" aria-labelledby="recipe-heading">
+    <h2 id="recipe-heading">Recipe</h2>
+    <div class="recipe-list">
+        @foreach (var recipe in State.Recipes)
+        {
+            <button type="button" class="btn recipe" data-recipe="@recipe.Id"
+                    aria-pressed="@(recipe == State.Recipe ? "true" : "false")"
+                    @onclick="() => State.SelectRecipe(recipe.Id)">
+                @foreach (var input in recipe.Inputs)
+                {
+                    <ItemSquare Item="input.Item" />
+                }
+                <ItemSquare Item="recipe.Outputs[0].Item" />
+                <span class="recipe-name">
+                    @Icons.For(recipe.Outputs[0].Item).Name
+                    <span class="recipe-source">from @string.Join(" + ", recipe.Inputs.Select(i => Icons.For(i.Item).Name))</span>
+                </span>
+            </button>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CalculatorState State { get; set; } = default!;
+}
