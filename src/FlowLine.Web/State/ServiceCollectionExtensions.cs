@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
 
         // One calculator per user. In the browser, "scoped" lasts as long as the page is open.
         services.AddScoped<CalculatorState>();
+        services.AddScoped<UnitPreference>();
 
         return services;
     }
