@@ -23,10 +23,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test -c Release
+      # Set the base path before publishing: publish records a hash of index.html for the service
+      # worker, and changing the file afterwards makes browsers reject the offline install.
+      - name: Set the base path for GitHub Pages
+        run: |
+          sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' src/FlowLine.Web/wwwroot/index.html
+          grep -q '<base href="/${{ github.event.repository.name }}/" />' src/FlowLine.Web/wwwroot/index.html
       - run: dotnet publish src/FlowLine.Web -c Release -o out
       - name: Prepare for GitHub Pages
         run: |
-          sed -i 's|<base href="/" />|<base href="/${{ github.event.repository.name }}/" />|' out/wwwroot/index.html
           cp out/wwwroot/index.html out/wwwroot/404.html
           touch out/wwwroot/.nojekyll
       - uses: actions/upload-pages-artifact@v5
