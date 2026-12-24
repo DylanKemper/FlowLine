@@ -16,9 +16,9 @@ Last updated 2026-12-24. Update this section in the PR that finishes a step.
 - **In progress, step 6 (calculator page), split into three PRs:**
   - **6a** (`feature/calculator-state`): `CalculatorState`, `AddFlowLine()` and a rough unstyled page at `/`. Merged (PR 18).
   - **6b:** the real components and styling, following the mockup at https://claude.ai/artifact/Nvt8F2DEPyuZj5zEwrotp1. Split into three PRs:
-    - **Inputs and units** (`feature/calculator-inputs`): `NumberField`, `UnitSwitch` and `UnitPreference`.
-    - **Panels:** recipe picker, machine panel, warning and results.
-    - **Look:** header, footer, styling, and JetBrains Mono, self-hosted.
+    - **Inputs and units** (`feature/calculator-inputs`): `NumberField`, `UnitSwitch` and `UnitPreference`. Merged (PR 20).
+    - **Panels** (`feature/calculator-panels`): `RecipePicker`, `MachinePanel`, `WarningPanel`, `ResultPanel`, and `ItemIcons` for item names, initials and colours.
+    - **Look:** page layout, header, footer, machine list, press drawing and arrows, styling, and JetBrains Mono, self-hosted.
   - **6c:** phone layout and accessibility, checked in the browser.
 - **Still to do:** 7 Crushing Wheels; 8 Millstone, Mixer and Saw; 9 Encased Fan; 10 share links and remembered setup; 11 polish (manifest, icons, loading screen; offline install already works); 12 launch.
 

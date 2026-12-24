@@ -1,15 +1,12 @@
 @page "/"
-@using System.Globalization
-@using FlowLine.Core.Items
 @using FlowLine.Core.Planning
-@using FlowLine.Core.Recipes
 @using FlowLine.Web.State
 @implements IDisposable
 @inject CalculatorState State
-@inject RecipeCatalog Catalog
+@inject ItemIcons Icons
 @inject UnitPreference Units
 
-@* The number fields and unit switch are finished. The rest of the page is still rough until later in step 6b. *@
+@* The page redraws on every change and hands the state to its panels. They're unstyled until the last part of step 6b. *@
 
 <PageTitle>FlowLine calculator</PageTitle>
 
@@ -17,19 +14,8 @@
 
 <h1>@State.Machine.Name</h1>
 
-<h2>Recipe</h2>
-<ul>
-    @foreach (var recipe in State.Recipes)
-    {
-        <li>
-            <button type="button" data-recipe="@recipe.Id"
-                    aria-pressed="@(recipe == State.Recipe ? "true" : "false")"
-                    @onclick="() => State.SelectRecipe(recipe.Id)">
-                @NameOf(recipe.Outputs[0].Item) from @NameOf(recipe.Inputs[0].Item)
-            </button>
-        </li>
-    }
-</ul>
+<RecipePicker State="State" />
+<MachinePanel State="State" Unit="Units.Unit" />
 
 <h2>Speed and rate</h2>
 <NumberField Id="target" Label="@($"{OutputName} per {Units.Unit.Word()}")"
@@ -52,27 +38,14 @@
              Min="1" Max="int.MaxValue"
              LessLabel="One fewer machine" MoreLabel="One more machine" />
 
-<h2>Result</h2>
-<p id="result-rpm">Set your speed controller to @State.Rpm RPM</p>
-<p id="result-rate">You'll get @Format(State.Plan.Output.PerSecond * Units.Unit.Seconds()) @OutputName per @Units.Unit.Word()</p>
-<p id="result-stress">Stress: @State.Plan.TotalStress.ToString("0", CultureInfo.InvariantCulture) SU</p>
-
-@if (State.Warning is { } warning)
-{
-    <div id="warning" role="status">
-        <p>@warning.Message</p>
-        @if (warning.SuggestedCount is int suggested)
-        {
-            <button id="use-suggested" type="button" @onclick="State.UseSuggestedCount">Use @suggested machines</button>
-        }
-    </div>
-}
+<WarningPanel State="State" />
+<ResultPanel State="State" Unit="Units.Unit" />
 
 @code {
     /// <summary>The rate slider's right-hand end: a little more than two presses make at 256 RPM.</summary>
     private const double SliderTopPerSecond = 4;
 
-    private string OutputName => NameOf(State.Plan.Output.Item);
+    private string OutputName => Icons.For(State.Plan.Output.Item).Name;
 
     // The target box shows what the player asked for, or what they get when they set the RPM.
     private double ShownRate =>
@@ -94,8 +67,4 @@
 
     // The state works in items per second, whatever unit the page shows.
     private void SetShownRate(double rate) => State.SetTarget(rate / Units.Unit.Seconds());
-
-    private string NameOf(ItemId id) => Catalog.FindItem(id)?.Name ?? id.Value;
-
-    private static string Format(double rate) => rate.ToString("0.00", CultureInfo.InvariantCulture);
 }

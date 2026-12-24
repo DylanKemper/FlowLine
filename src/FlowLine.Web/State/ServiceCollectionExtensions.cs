@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(_ => new MachineCatalog());
         services.AddSingleton(_ => new RecipeCatalog());
         services.AddSingleton<Planner>();
+        services.AddSingleton<ItemIcons>();
 
         // One calculator per user. In the browser, "scoped" lasts as long as the page is open.
         services.AddScoped<CalculatorState>();

@@ -62,6 +62,22 @@ public sealed class CalculatorState
     /// <summary>The RPM to set: the one the player typed, or the one the planner found.</summary>
     public int Rpm => Plan.Stages[0].Rpm;
 
+    /// <summary>The highest RPM that still gives the same rate. Machines speed up in jumps, so it can be above <see cref="Rpm"/>.</summary>
+    public int SameRateUpToRpm
+    {
+        get
+        {
+            var rate = RateOfOneAt(Rpm);
+            var highest = Rpm;
+            while (highest < RpmSearch.MaxRpm && RateOfOneAt(highest + 1) <= rate + Tolerance.Epsilon)
+            {
+                highest++;
+            }
+
+            return highest;
+        }
+    }
+
     /// <summary>The first warning for the calculator's one stage, or null if there is none.</summary>
     public PlanWarning? Warning => Plan.Stages[0].Warnings.Count > 0 ? Plan.Stages[0].Warnings[0] : null;
 
@@ -121,6 +137,9 @@ public sealed class CalculatorState
         Plan = plan;
         Changed?.Invoke();
     }
+
+    private double RateOfOneAt(int rpm) =>
+        PlanFor(setup with { Mode = CalculatorMode.Speed, FixedRpm = rpm, MachineCount = 1 }).Output.PerSecond;
 
     private Plan PlanFor(Setup s)
     {

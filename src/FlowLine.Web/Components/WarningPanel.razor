@@ -1,0 +1,19 @@
+@using FlowLine.Web.State
+
+@* The outer element is always there: screen readers only announce text added to a region that already exists. *@
+<div role="status">
+    @if (State.Warning is { } warning)
+    {
+        <div id="warning" class="warning">
+            <p>@warning.Message</p>
+            @if (warning.SuggestedCount is int suggested)
+            {
+                <button id="use-suggested" type="button" class="btn" @onclick="State.UseSuggestedCount">Use @suggested machines</button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CalculatorState State { get; set; } = default!;
+}

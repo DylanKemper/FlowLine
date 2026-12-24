@@ -1,0 +1,52 @@
+@using System.Globalization
+@using FlowLine.Web.State
+@inject ItemIcons Icons
+
+<section class="result-panel" aria-labelledby="result-heading">
+    <h2 id="result-heading">Result</h2>
+    <div class="results">
+        <p id="result-rpm" class="result">Set your speed controller to <strong>@State.Rpm RPM</strong></p>
+        <p id="result-rate" class="result">
+            You'll get <strong>@Unit.Show(State.Plan.Output.PerSecond)</strong> @Icons.For(State.Plan.Output.Item).Name per @Unit.Word()
+        </p>
+        <p id="result-stress" class="result">Stress <strong>@State.Plan.TotalStress.ToString("0", CultureInfo.InvariantCulture) SU</strong></p>
+    </div>
+    @if (Note is { } note)
+    {
+        <p id="result-note" class="help">@note</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CalculatorState State { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RateUnit Unit { get; set; }
+
+    /// <summary>Why this is the answer, or null when the numbers already say everything.</summary>
+    private string? Note
+    {
+        get
+        {
+            // The warning explains what's wrong, so a note would only repeat it.
+            if (State.Warning is not null)
+            {
+                return null;
+            }
+
+            if (State.Mode == CalculatorMode.Speed)
+            {
+                return State.MachineCount > 1
+                    ? $"Each machine makes {Rate(State.Plan.Output.PerSecond / State.MachineCount)}."
+                    : null;
+            }
+
+            var lowest = $"{State.Rpm} RPM is the lowest speed that reaches {Rate(State.TargetPerSecond)}.";
+            var highest = State.SameRateUpToRpm;
+            return highest > State.Rpm
+                ? $"{lowest} Anything up to {highest} RPM gives the same rate, so the lowest saves stress."
+                : lowest;
+        }
+    }
+
+    private string Rate(double perSecond) => Unit.Show(perSecond) + Unit.Suffix();
+}

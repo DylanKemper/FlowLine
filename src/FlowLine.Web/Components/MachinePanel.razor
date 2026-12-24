@@ -1,0 +1,36 @@
+@using FlowLine.Core.Planning
+@using FlowLine.Web.State
+@inject ItemIcons Icons
+
+<section class="machine-panel" aria-label="Machine">
+    @foreach (var input in Stage.Inputs)
+    {
+        @Slot("input", input)
+    }
+    <span class="arrow" aria-hidden="true"></span>
+    <div class="machine">
+        <span class="machine-name">@State.Machine.Name</span>
+        <span id="machine-speed">@(Stage.MachineCount > 1 ? $"{Stage.MachineCount} × " : "")@Stage.Rpm RPM</span>
+    </div>
+    <span class="arrow" aria-hidden="true"></span>
+    @foreach (var output in Stage.Outputs)
+    {
+        @Slot("output", output)
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public CalculatorState State { get; set; } = default!;
+
+    [Parameter, EditorRequired] public RateUnit Unit { get; set; }
+
+    private StagePlan Stage => State.Plan.Stages[0];
+
+    /// <summary>One item: its square, its name and how fast it moves. Inputs and outputs look the same.</summary>
+    private RenderFragment Slot(string kind, ItemRate rate) =>
+        @<div class="slot" data-slot="@kind">
+            <ItemSquare Item="rate.Item" />
+            <span class="slot-name">@Icons.For(rate.Item).Name</span>
+            <span class="slot-rate">@Unit.Show(rate.PerSecond)@Unit.Suffix()</span>
+        </div>;
+}
